@@ -6,7 +6,7 @@ An Intelligent Contract on GenLayer that evaluates whether a grant or bounty mil
 
 | Network | Address | Explorer |
 |---------|---------|----------|
-| Studio | `0xa184812Cb04D52476657509C749f3c721844d9A7` | [View on Explorer](https://explorer-studio.genlayer.com/address/0xa184812Cb04D52476657509C749f3c721844d9A7) |
+| Studio | `0x50C4282c44E631ada2a8dC6B3FF1f14D33095f4d` | [View on Explorer](https://explorer-studio.genlayer.com/address/0x50C4282c44E631ada2a8dC6B3FF1f14D33095f4d) |
 
 ## Purpose
 
@@ -48,8 +48,9 @@ When `evaluate_milestone` is called, GenLayer's **Equivalence Principle** kicks 
 | Method | Parameters | Description |
 |--------|-----------|-------------|
 | `create_milestone` | `milestone_id: str`, `description: str`, `criteria: str`, `evidence_url: str`, `reward: u256` | Create a new milestone (sponsor only) |
-| `submit_evidence` | `milestone_id: str`, `evidence_url: str`, `summary: str` | Submit evidence for a pending milestone |
-| `evaluate_milestone` | `milestone_id: str` | Trigger AI consensus evaluation of the submission |
+| `submit_evidence` | `milestone_id: str`, `evidence_url: str`, `summary: str` | Submit evidence for a pending milestone (once per milestone, no replacement) |
+| `evaluate_milestone` | `milestone_id: str` | Trigger AI consensus evaluation; terminal — cannot be called twice |
+| `reevaluate_milestone` | `milestone_id: str` | Sponsor-only authorized reevaluation; resets status to pending and clears previous evaluation |
 
 ### View Methods
 
