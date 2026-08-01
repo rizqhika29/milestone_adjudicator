@@ -115,6 +115,7 @@ class MilestoneAdjudicator(gl.Contract):
         assert milestone_id in self.milestones, "Milestone does not exist"
         ms = self.milestones[milestone_id]
         assert ms.status == "pending", "Milestone is not pending"
+        assert milestone_id not in self.submissions, "Evidence already submitted for this milestone"
 
         self.submissions[milestone_id] = SubmissionData(
             milestone_id, gl.message.sender_address, evidence_url, summary
@@ -124,6 +125,7 @@ class MilestoneAdjudicator(gl.Contract):
     def evaluate_milestone(self, milestone_id: str) -> dict:
         assert milestone_id in self.milestones, "Milestone does not exist"
         assert milestone_id in self.submissions, "No submission found for this milestone"
+        assert milestone_id not in self.evaluations, "Milestone already evaluated"
 
         sub = self.submissions[milestone_id]
         ms = self.milestones[milestone_id]
@@ -232,6 +234,15 @@ Respond only with valid JSON, no markdown formatting, no extra text.
 
         result = gl.vm.run_nondet_unsafe(leader_fn, validator_fn)
 
+        # Validate returned values before writing to storage
+        assert result["decision"] in ("pass", "partial", "fail"), "Invalid decision value"
+        assert isinstance(result["confidence"], (int, float)), "Confidence must be numeric"
+        assert 0 <= result["confidence"] <= 100, "Confidence out of range"
+        assert isinstance(result["criteria_met"], list), "criteria_met must be a list"
+        assert isinstance(result["criteria_unmet"], list), "criteria_unmet must be a list"
+        assert isinstance(result["reasoning"], str), "reasoning must be a string"
+        assert len(result["reasoning"]) > 0, "reasoning cannot be empty"
+
         eval_data = EvaluationData(
             milestone_id,
             result["decision"],
@@ -252,3 +263,17 @@ Respond only with valid JSON, no markdown formatting, no extra text.
             ms.status = "rejected"
 
         return result
+
+    @gl.public.write
+    def reevaluate_milestone(self, milestone_id: str) -> dict:
+        assert gl.message.sender_address == self.sponsor, "Only sponsor can reevaluate"
+        assert milestone_id in self.milestones, "Milestone does not exist"
+        assert milestone_id in self.submissions, "No submission found for this milestone"
+        assert milestone_id in self.evaluations, "Milestone has not been evaluated yet"
+
+        ms = self.milestones[milestone_id]
+        ms.status = "pending"
+
+        del self.evaluations[milestone_id]
+
+        return self.evaluate_milestone(milestone_id)
