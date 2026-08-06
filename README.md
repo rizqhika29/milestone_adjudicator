@@ -48,7 +48,7 @@ When `evaluate_milestone` is called, GenLayer's **Equivalence Principle** kicks 
 | Method | Parameters | Description |
 |--------|-----------|-------------|
 | `create_milestone` | `milestone_id: str`, `description: str`, `criteria: str`, `evidence_url: str`, `reward: u256` | Create a new milestone (sponsor only) |
-| `submit_evidence` | `milestone_id: str`, `evidence_url: str`, `summary: str` | Submit evidence for a pending milestone (once per milestone, no replacement) |
+| `submit_evidence` | `milestone_id: str`, `evidence_url: str`, `summary: str` | Submit evidence for a pending milestone (sponsor only, once per milestone, no replacement) |
 | `evaluate_milestone` | `milestone_id: str` | Trigger AI consensus evaluation; terminal — cannot be called twice |
 | `reevaluate_milestone` | `milestone_id: str` | Sponsor-only authorized reevaluation; resets status to pending and clears previous evaluation |
 
@@ -62,9 +62,31 @@ When `evaluate_milestone` is called, GenLayer's **Equivalence Principle** kicks 
 
 ## Setup
 
+### Prerequisites
+
+- Python 3.10+
+- pip
+
+### Milestone Adjudicator
+
 ```bash
-# Clone and install
+# Install dependencies
 cd milestone-adjudicator
+pip install -r requirements.txt
+
+# Run direct-mode tests (fast, no server needed)
+pytest tests/direct/ -v
+
+# Run integration tests against local Studio
+genlayer up
+pytest tests/integration/ -v -s
+```
+
+### Content Quality Assessor
+
+```bash
+# Install dependencies
+cd content-quality-assessor
 pip install -r requirements.txt
 
 # Run direct-mode tests (fast, no server needed)
@@ -82,5 +104,19 @@ pytest tests/integration/ -v -s
 - **Source-grounded validation** — validators re-fetch the same evidence and independently evaluate, rather than trusting the leader's output
 - **Logical consistency checks** — decision must be consistent with the criteria_met/criteria_unmet lists
 - **Role-based access control** — sponsor-only milestone creation
+
+---
+
+## Content Quality Assessor
+
+A companion contract that evaluates content quality and originality using decentralized AI consensus with comparison source retrieval for plagiarism detection.
+
+See [Content Quality Assessor README](content-quality-assessor/README.md) for full documentation.
+
+### Contract Address
+
+| Network | Address | Explorer |
+|---------|---------|----------|
+| Studio | `0x5BF72e91c567c4db7fF2690dA3EB16eaFbe55Cbb` | [View on Explorer](https://explorer-studio.genlayer.com/address/0x5BF72e91c567c4db7fF2690dA3EB16eaFbe55Cbb) |
 - **JSON output format** — `response_format="json"` ensures parseable LLM responses
 - **Stable field extraction** — only stable decision fields are compared, avoiding consensus failures from timestamps or non-deterministic data
