@@ -112,6 +112,7 @@ class MilestoneAdjudicator(gl.Contract):
 
     @gl.public.write
     def submit_evidence(self, milestone_id: str, evidence_url: str, summary: str) -> None:
+        assert gl.message.sender_address == self.sponsor, "Only sponsor can submit evidence"
         assert milestone_id in self.milestones, "Milestone does not exist"
         ms = self.milestones[milestone_id]
         assert ms.status == "pending", "Milestone is not pending"
